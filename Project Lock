@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff7eb6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Project Lock" />
+  <title>😈 Project Lock</title>
+
+  <!-- Inline devil-emoji SVG icons so a single HTML file works for Home Screen bookmarks -->
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23ff7eb6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='central' text-anchor='middle' font-size='64'%3E%F0%9F%98%88%3C/text%3E%3C/svg%3E" />
+  <link id="apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%23ff7eb6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='central' text-anchor='middle' font-size='112'%3E%F0%9F%98%88%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #fff6fa;
+      --surface: #ffffff;
+      --surface-2: #fdebf4;
+      --ink: #251926;
+      --muted: #6c576e;
+      --accent: #e84a8a;
+      --accent-2: #7c5cff;
+      --yes: #16a34a;
+      --no: #dc2626;
+      --maybe: #d97706;
+      --border: #f0d4e3;
+      --shadow: 0 14px 36px rgba(64, 21, 56, 0.12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #ffe6f2 0%, var(--bg) 55%, #f5efff 100%);
+      color: var(--ink);
+      font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: env(safe-area-inset-top, 12px) 14px calc(env(safe-area-inset-bottom, 16px) + 18px);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff7eb6, #9b7bff);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      box-shadow: 0 6px 16px rgba(232, 74, 138, 0.28);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 6px;
+    }
+
+    nav button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 9px 6px;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    nav button.active {
+      background: var(--surface-2);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px #f3bfd8;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel.active { display: block; }
+
+    /* Deck */
+    .deck-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stage {
+      position: relative;
+      height: 410px;
+      perspective: 1200px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .card-slot {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .card.flipped { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1.5px solid var(--border);
+      background: linear-gradient(165deg, #ffffff 0%, #fff4fa 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .face.back {
+      transform: rotateY(180deg);
+      background: linear-gradient(165deg, #faf7ff 0%, #fff0f7 100%);
+    }
+
+    .stamp {
+      position: absolute;
+      top: 18px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      pointer-events: none;
+      border: 3px solid currentColor;
+      background: rgba(255,255,255,0.9);
+    }
+    .stamp.yes { right: 18px; color: var(--yes); transform: rotate(12deg); }
+    .stamp.no { left: 18px; color: var(--no); transform: rotate(-12deg); }
+    .stamp.maybe { left: 50%; transform: translateX(-50%); color: var(--maybe); }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+    .tag.safe {
+      background: #e8f8ee;
+      color: #15803d;
+    }
+
+    .card-title {
+      margin: 10px 0 8px;
+      font-size: 1.45rem;
+      line-height: 1.18;
+    }
+
+    .card-copy {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.45;
+    }
+
+    .examples-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .flip-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease;
+    }
+    .action-btn:active { transform: scale(0.96); }
+    .btn-no { background: #fee2e2; color: var(--no); }
+    .btn-maybe { background: #fef3c7; color: var(--maybe); }
+    .btn-yes { background: #dcfce7; color: var(--yes); }
+
+    /* Breakdown */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat {
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .stat strong { display: block; font-size: 1.5rem; }
+    .stat span { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+    .stat.yes strong { color: var(--yes); }
+    .stat.no strong { color: var(--no); }
+    .stat.maybe strong { color: var(--maybe); }
+
+    .bar {
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #eee;
+      margin: 8px 0 14px;
+    }
+    .bar-yes { background: var(--yes); }
+    .bar-maybe { background: var(--maybe); }
+    .bar-no { background: var(--no); }
+
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.85rem;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.yes { background: #dcfce7; color: var(--yes); }
+    .badge.no { background: #fee2e2; color: var(--no); }
+    .badge.maybe { background: #fef3c7; color: var(--maybe); }
+
+    /* Forms & Randomizer */
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin: 10px 0 4px;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { min-height: 78px; resize: vertical; }
+
+    .primary-btn, .secondary-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+    .secondary-btn {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .row-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .slot-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .slot-val { font-size: 0.94rem; font-weight: 700; }
+
+    .notice {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #7c2d12;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      margin-top: 10px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">😈</div>
+        <div>
+          <h1>Project Lock</h1>
+          <p class="subtitle">Workweek-safe power play &amp; cage menu</p>
+        </div>
+      </div>
+      <button class="secondary-btn" id="installHelpBtn" type="button">Home Screen</button>
+    </header>
+
+    <nav aria-label="Sections">
+      <button class="active" data-tab="deck">Swipe</button>
+      <button data-tab="stats">Breakdown</button>
+      <button data-tab="random">Mix &amp; Match</button>
+      <button data-tab="add">Add / Data</button>
+    </nav>
+
+    <div class="filters" id="categoryChips" aria-label="Category filters"></div>
+
+    <!-- SWIPE DECK -->
+    <section class="panel active" id="panel-deck">
+      <div class="deck-wrap">
+        <div class="progress-row">
+          <span id="deckCounter">0 left</span>
+          <span id="sessionCount">0 swiped this session</span>
+        </div>
+        <div class="stage" id="stage"></div>
+        <div class="controls">
+          <button class="action-btn btn-no" id="btnNo" type="button">✕ No</button>
+          <button class="action-btn btn-maybe" id="btnMaybe" type="button">↑ Maybe</button>
+          <button class="action-btn btn-yes" id="btnYes" type="button">♥ Yes</button>
+        </div>
+        <div class="flip-hint">Tap card to flip for examples · Drag/swipe Left (No), Right (Yes), Up (Maybe)</div>
+      </div>
+    </section>
+
+    <!-- BREAKDOWN -->
+    <section class="panel" id="panel-stats">
+      <h2 style="margin:0 0 4px;font-size:1.1rem;">Session Data Breakdown</h2>
+      <p class="subtitle" style="margin:0;">Live counts from your swipes (saved locally).</p>
+
+      <div class="stats-grid">
+        <div class="stat yes"><strong id="countYes">0</strong><span>Yes (Right)</span></div>
+        <div class="stat maybe"><strong id="countMaybe">0</strong><span>Maybe (Up)</span></div>
+        <div class="stat no"><strong id="countNo">0</strong><span>No (Left)</span></div>
+      </div>
+
+      <div class="bar" aria-hidden="true">
+        <div class="bar-yes" id="barYes" style="width:0%"></div>
+        <div class="bar-maybe" id="barMaybe" style="width:0%"></div>
+        <div class="bar-no" id="barNo" style="width:0%"></div>
+      </div>
+
+      <div id="categoryBreakdown"></div>
+
+      <div class="row-btns">
+        <button class="secondary-btn" id="resetDeckBtn" type="button">Replay Deck</button>
+        <button class="secondary-btn" id="clearSwipesBtn" type="button">Clear Swipes</button>
+      </div>
+
+      <div id="reviewList"></div>
+    </section>
+
+    <!-- MIX & MATCH RANDOMIZER -->
+    <section class="panel" id="panel-random">
+      <h2 style="margin:0 0 4px;font-size:1.1rem;">Mix &amp; Match Rule Randomizer</h2>
+      <p class="subtitle" style="margin:0;">Lock any slot, spin the rest, and save rules straight into your deck.</p>
+
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);">
+        <input type="checkbox" id="safeGuardrailToggle" checked style="width:auto;" />
+        Enforce workweek-safe guardrails (no campus/school rules)
+      </label>
+
+      <div class="slot-box">
+        <div class="slot-top"><span>1. Tone / Framing</span><button class="chip" data-lock="tone" type="button">Unlock</button></div>
+        <div class="slot-val" id="slot-tone">—</div>
+      </div>
+      <div class="slot-box">
+        <div class="slot-top"><span>2. Power-Play Action</span><button class="chip" data-lock="action" type="button">Unlock</button></div>
+        <div class="slot-val" id="slot-action">—</div>
+      </div>
+      <div class="slot-box">
+        <div class="slot-top"><span>3. Timing Window</span><button class="chip" data-lock="timing" type="button">Unlock</button></div>
+        <div class="slot-val" id="slot-timing">—</div>
+      </div>
+      <div class="slot-box">
+        <div class="slot-top"><span>4. Neurodivergent / Work Guardrail</span><button class="chip" data-lock="guardrail" type="button">Unlock</button></div>
+        <div class="slot-val" id="slot-guardrail">—</div>
+      </div>
+
+      <div class="row-btns">
+        <button class="primary-btn" id="spinBtn" type="button">🎲 Spin Mix</button>
+        <button class="secondary-btn" id="saveRollBtn" type="button">+ Save Roll as Card</button>
+      </div>
+    </section>
+
+    <!-- ADD YOUR OWN + STORAGE -->
+    <section class="panel" id="panel-add">
+      <h2 style="margin:0 0 4px;font-size:1.1rem;">Add Custom Card</h2>
+      <form id="addForm">
+        <label for="customTitle">Rule / Option Title</label>
+        <input id="customTitle" required placeholder="e.g., Post-commute tea check-in" />
+
+        <label for="customCategory">Category Tag</label>
+        <select id="customCategory">
+          <option>Check-Ins</option>
+          <option>Deferral</option>
+          <option>Micro-Tasks</option>
+          <option>Curfews &amp; Screens</option>
+          <option>Dress &amp; Grooming</option>
+          <option>Rituals</option>
+          <option>Countdown</option>
+          <option>Low-Energy / Red-Day</option>
+        </select>
+
+        <label for="customSummary">Short Description</label>
+        <input id="customSummary" placeholder="One sentence explaining the vibe" />
+
+        <label for="customExamples">Back-of-Card Examples (one per line)</label>
+        <textarea id="customExamples" placeholder="Example 1&#10;Example 2"></textarea>
+
+        <div class="row-btns">
+          <button class="primary-btn" type="submit">Add to Deck</button>
+        </div>
+      </form>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;" />
+
+      <h3 style="margin:0 0 6px;font-size:1rem;">LocalStorage Backup &amp; GitHub Home Screen</h3>
+      <div class="row-btns">
+        <button class="secondary-btn" id="exportBtn" type="button">Export JSON</button>
+        <button class="secondary-btn" id="importBtn" type="button">Import JSON</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none;" />
+        <button class="secondary-btn" id="factoryResetBtn" type="button">Reset Defaults</button>
+      </div>
+
+      <div class="notice" id="installBox">
+        <strong>GitHub Pages → Home Screen:</strong> Upload this single <code>index.html</code> to a GitHub repo and enable Pages. On iPhone Safari: <em>Share → Add to Home Screen</em>. On Android Chrome: <em>Menu → Install app / Add to Home screen</em>. Keep off school-managed devices.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "project_lock_v1";
+
+    const CATEGORIES = [
+      "All",
+      "Check-Ins",
+      "Deferral",
+      "Micro-Tasks",
+      "Curfews & Screens",
+      "Dress & Grooming",
+      "Rituals",
+      "Countdown",
+      "Low-Energy / Red-Day"
+    ];
+
+    const DEFAULT_CARDS = [
+      // Check-Ins (6)
+      { id: "c1", category: "Check-Ins", title: "Car-Door Launch Text", summary: "A brief signal before stepping into the day.", safe: true, examples: ["\"In the car, heading in.\"", "No kink phrasing; zero reply required during teaching hours."] },
+      { id: "c2", category: "Check-Ins", title: "Zero-Meltdown Debrief", summary: "Post-dismissal bandwidth check before any evening rule.", safe: true, examples: ["\"Made it through: 2/5 sensory load.\"", "Lets your partner scale rules down if needed."] },
+      { id: "c3", category: "Check-Ins", title: "Traffic-Light Energy Tag", summary: "Green, Yellow, or Red in a private note.", safe: true, examples: ["Green = playful tasks ok", "Red = automatic pause on all power-play rules"] },
+      { id: "c4", category: "Check-Ins", title: "One-Word Commute Report", summary: "Single word after parking at home.", safe: true, examples: ["\"Drained,\" \"Wired,\" or \"Steady.\"", "Keeps executive-function demand near zero."] },
+      { id: "c5", category: "Check-Ins", title: "Keyholder Pulse Check", summary: "Evening check on how keyholding feels emotionally.", safe: true, examples: ["\"Do you still want the key this weekend?\"", "Normalizes enthusiastic consent & swaps."] },
+      { id: "c6", category: "Check-Ins", title: "Sunday Night Prep Ping", summary: "Decide Monday's low-friction check-in time.", safe: true, examples: ["\"Text after 4:15 p.m. only.\"", "Protects prep periods and grading blocks."] },
+
+      // Deferral (6)
+      { id: "d1", category: "Deferral", title: "Workweek Solo Deferral", summary: "No solo release Mon–Thu; revisit Sunday.", safe: true, examples: ["Pairs well with weekend cage wear.", "Clear binary rule removes ambiguous urges."] },
+      { id: "d2", category: "Deferral", title: "Earned Treat Framing", summary: "Partner approves a cozy reward after a chore.", safe: true, examples: ["Fancy coffee only after lunch is packed.", "Small dopamine anchor without guilt."] },
+      { id: "d3", category: "Deferral", title: "Delayed Praise Bank", summary: "Save compliments for after-hours.", safe: true, examples: ["Partner banks 3 notes to read at 7 p.m.", "Satisfies praise/validation cravings safely."] },
+      { id: "d4", category: "Deferral", title: "Weekend Key Request Rule", summary: "Ask for unlock only during agreed windows.", safe: true, examples: ["\"May I ask about Sunday morning?\"", "No mid-week bargaining or guilt."] },
+      { id: "d5", category: "Deferral", title: "Post-Grading Reward", summary: "Media or dessert unlocks after packet grading.", safe: true, examples: ["Set a timer so hyperfocus doesn't starve you.", "Auto-waived if sick."] },
+      { id: "d6", category: "Deferral", title: "Edge-Play Raincheck", summary: "Defer intense teasing to full-battery days.", safe: true, examples: ["Move high-stimulation games to Saturday.", "Keeps teasing fun rather than overstimulating."] },
+
+      // Micro-Tasks (6)
+      { id: "m1", category: "Micro-Tasks", title: "Kettle & Mug Anchor", summary: "One physical reset right when you walk in.", safe: true, examples: ["Put water on before sitting down.", "Signals transition out of work brain."] },
+      { id: "m2", category: "Micro-Tasks", title: "Dinner Vote Outsourcing", summary: "Partner picks the final call from two options.", safe: true, examples: ["Eliminates decision fatigue.", "Still respects allergies & sensory limits."] },
+      { id: "m3", category: "Micro-Tasks", title: "Laundry Basket Sweep", summary: "Five-minute tidy before evening hangouts.", safe: true, examples: ["Set a 5-minute visual timer.", "Stop when the timer chimes."] },
+      { id: "m4", category: "Micro-Tasks", title: "Water Bottle Quota", summary: "Finish one bottle before settling on the couch.", safe: true, examples: ["Helpful after talking all day.", "Gentle care framed as a rule."] },
+      { id: "m5", category: "Micro-Tasks", title: "Bag-Empty Ritual", summary: "Clear personal tote at home; never touch school gear.", safe: true, examples: ["Keeps work and kink strictly separated.", "Takes under two minutes."] },
+      { id: "m6", category: "Micro-Tasks", title: "Posture & Stretch Cue", summary: "Two-minute shoulder/hip release after commute.", safe: true, examples: ["Reduces stiffness before weekend lockup.", "Optional on sore days."] },
+
+      // Curfews & Screens (5)
+      { id: "s1", category: "Curfews & Screens", title: "Kitchen Charger Curfew", summary: "Phones dock outside the bedroom at a set time.", safe: true, examples: ["9:30 p.m. on weeknights.", "Improves sleep before early mornings."] },
+      { id: "s2", category: "Curfews & Screens", title: "No Doomscrolling in Bed", summary: "Swap feed scrolling for audio or reading.", safe: true, examples: ["10-minute cap after lights out.", "Protects nervous-system wind-down."] },
+      { id: "s3", category: "Curfews & Screens", title: "Notification Mute Window", summary: "Silenced alerts during focused blocks.", safe: true, examples: ["Partner uses Do Not Disturb respect.", "Zero anxious double-texting."] },
+      { id: "s4", category: "Curfews & Screens", title: "Shared Watch Cap", summary: "One episode max on school nights.", safe: true, examples: ["Prevents accidental 1 a.m. bedtimes.", "Cuddling stays optional."] },
+      { id: "s5", category: "Curfews & Screens", title: "Morning Alarm Ownership", summary: "Partner sets or confirms your backup alarm.", safe: true, examples: ["Great for ADHD morning dread.", "Always keep your own audible backup."] },
+
+      // Dress & Grooming (5)
+      { id: "g1", category: "Dress & Grooming", title: "Palette Suggestion", summary: "Neutral outfit color picked the night before.", safe: true, examples: ["\"Navy knit tomorrow.\"", "100% standard teacher-appropriate wear."] },
+      { id: "g2", category: "Dress & Grooming", title: "Home Lounge Swap", summary: "Change into soft fabrics immediately after work.", safe: true, examples: ["Sweats, boxers, or oversized tee.", "Marks the shift from public to private."] },
+      { id: "g3", category: "Dress & Grooming", title: "Weekend Trim Check", summary: "Grooming check-in before locking up Friday.", safe: true, examples: ["Comfort and hygiene first.", "Never mandatory if skin is irritated."] },
+      { id: "g4", category: "Dress & Grooming", title: "Scent / Lotion Cue", summary: "Evening lotion only after shower.", safe: true, examples: ["Pairs sensory comfort with intimacy.", "Unscented if headaches hit."] },
+      { id: "g5", category: "Dress & Grooming", title: "Sock / Footwear Rule", summary: "Cozy socks indoors during keyholder nights.", safe: true, examples: ["Simple tactile cue for both partners.", "Easy to opt out of."] },
+
+      // Rituals (5)
+      { id: "r1", category: "Rituals", title: "Front-Door Threshold Line", summary: "One phrase that flips the private dynamic on.", safe: true, examples: ["\"Clock's off, you're mine.\"", "Only spoken inside your home."] },
+      { id: "r2", category: "Rituals", title: "Shared Restraint Log", summary: "One-line private journal initialed at night.", safe: true, examples: ["Track anticipation without pressure.", "Stored locally, never cloud-synced to work."] },
+      { id: "r3", category: "Rituals", title: "Cage Inspection & Aftercare", summary: "Check fit, comfort, and hygiene before/after lockup.", safe: true, examples: ["Spare key/code protocol always confirmed.", "Comfort vetoes aesthetics every time."] },
+      { id: "r4", category: "Rituals", title: "Key Handoff Bow / Kiss", summary: "Brief affectionate ceremony at lockup.", safe: true, examples: ["Grounds both partners in trust.", "Ends with water and reassurance."] },
+      { id: "r5", category: "Rituals", title: "De-Role Shower", summary: "Wash off the workday before any kink cue.", safe: true, examples: ["Symbolic and sensory reset.", "Non-negotiable after tough days."] },
+
+      // Countdown (5)
+      { id: "t1", category: "Countdown", title: "Codename Calendar", summary: "Track Friday lockup under a neutral label.", safe: true, examples: ["\"Project F\" or a private emoji.", "Hidden from shared/work calendars."] },
+      { id: "t2", category: "Countdown", title: "Thursday Kit Prep", summary: "Stage clean cage/lube/care items at home.", safe: true, examples: ["Zero school-bag crossover.", "Builds calm anticipation."] },
+      { id: "t3", category: "Countdown", title: "Midweek Halfway Note", summary: "One teasing line on Wednesday evening.", safe: true, examples: ["\"48 hours till you're off the clock.\"", "Keeps spark alive without hardware."] },
+      { id: "t4", category: "Countdown", title: "Unlock Countdown", summary: "Clear end time for every locked stretch.", safe: true, examples: ["Predictability lowers anxiety.", "Prevents open-ended dread."] },
+      { id: "t5", category: "Countdown", title: "Conference-Week Buffer", summary: "Shift lockup to a later weekend automatically.", safe: true, examples: ["Protects sleep during parent nights.", "Zero guilt for rescheduling."] },
+
+      // Low-Energy / Red-Day (6)
+      { id: "l1", category: "Low-Energy / Red-Day", title: "Automatic Red-Day Pause", summary: "Zero rules when sensory battery hits empty.", safe: true, examples: ["Said once, honored instantly.", "No explanation required."] },
+      { id: "l2", category: "Low-Energy / Red-Day", title: "Whisper-Only Mode", summary: "Skip verbal check-ins; use a tap or emoji.", safe: true, examples: ["Great for post-IEP-meeting exhaustion.", "Keeps connection without speech load."] },
+      { id: "l3", category: "Low-Energy / Red-Day", title: "Early Unlock Clause", summary: "Immediate, judgment-free unlock if uncomfortable.", safe: true, examples: ["Physical safety always wins.", "Re-schedule when ready."] },
+      { id: "l4", category: "Low-Energy / Red-Day", title: "Parallel Play Pass", summary: "Sit side-by-side doing separate quiet things.", safe: true, examples: ["Body-doubling without performance pressure.", "Counts as quality time."] },
+      { id: "l5", category: "Low-Energy / Red-Day", title: "Blanket-Burrito Exemption", summary: "Skip chores and tasks on sick/migraine days.", safe: true, examples: ["Care replaces control.", "Re-enter schedule on Green days."] },
+      { id: "l6", category: "Low-Energy / Red-Day", title: "No-Questions-Asked Reset", summary: "Reboot the week with a fresh slate.", safe: true, examples: ["Prevents all-or-nothing shame spirals.", "Friendly to ADHD brains."] }
+    ];
+
+    const RANDOM_PARTS = {
+      tone: ["Playful & bratty", "Warm & protective", "Quiet & clinical", "Teasing keyholder", "Cozy & low-key"],
+      action: [
+        "request a 1-line commute debrief",
+        "set a solo-release deferral until Sunday",
+        "assign one 5-minute home reset",
+        "pick a neutral work-outfit color",
+        "require a comfort & fit check before lockup"
+      ],
+      timing: [
+        "after 5 p.m. at home",
+        "on Thursday evening",
+        "only on Friday after commute",
+        "before the 9:30 p.m. charger curfew",
+        "during weekend keyholder hours"
+      ],
+      guardrail: [
+        "auto-paused on Red / grading nights",
+        "zero phone use during teaching hours",
+        "spare key/unlock rule always active",
+        "optional sensory swap allowed"
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {
+        cards: DEFAULT_CARDS,
+        swipes: {}, // id -> 'yes' | 'no' | 'maybe'
+        activeCategory: "All",
+        locks: { tone: false, action: false, timing: false, guardrail: false },
+        roll: null
+      };
+    }
+
+    let state = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Tabs
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "stats") renderStats();
+      });
+    });
+
+    // Category chips
+    function renderChips() {
+      const wrap = document.getElementById("categoryChips");
+      wrap.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.activeCategory === cat ? " active" : "");
+        b.textContent = cat;
+        b.onclick = () => {
+          state.activeCategory = cat;
+          saveState();
+          renderChips();
+          renderDeck();
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function getRemainingCards() {
+      return state.cards.filter(c => {
+        const catOk = state.activeCategory === "All" || c.category === state.activeCategory;
+        return catOk && !state.swipes[c.id];
+      });
+    }
+
+    function commitSwipe(cardId, decision) {
+      state.swipes[cardId] = decision;
+      saveState();
+      renderDeck();
+      renderStats();
+    }
+
+    function renderDeck() {
+      const stage = document.getElementById("stage");
+      const remaining = getRemainingCards();
+      const totalInCat = state.cards.filter(c => state.activeCategory === "All" || c.category === state.activeCategory).length;
+      const doneInCat = totalInCat - remaining.length;
+
+      document.getElementById("deckCounter").textContent = `${remaining.length} left`;
+      document.getElementById("sessionCount").textContent = `${doneInCat}/${totalInCat} swiped`;
+
+      stage.innerHTML = "";
+      if (!remaining.length) {
+        stage.innerHTML = `
+          <div class="empty">
+            <div style="font-size:2rem;">😈</div>
+            <h3 style="margin:8px 0 4px;">Session complete!</h3>
+            <p class="subtitle">Check the Breakdown tab to see your Yes / No / Maybe split.</p>
+            <div class="row-btns" style="justify-content:center;margin-top:12px;">
+              <button class="primary-btn" type="button" onclick="document.querySelector('[data-tab=stats]').click()">View Breakdown</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const visible = remaining.slice(0, 3).reverse();
+      visible.forEach((card, idx) => {
+        const depth = visible.length - 1 - idx;
+        const slot = document.createElement("div");
+        slot.className = "card-slot";
+        slot.style.transform = `translateY(${depth * 8}px) scale(${1 - depth * 0.035})`;
+        slot.style.zIndex = String(10 - depth);
+
+        const el = document.createElement("div");
+        el.className = "card";
+        el.innerHTML = `
+          <div class="face front">
+            <div class="stamp yes">YES ♥</div>
+            <div class="stamp no">NO ✕</div>
+            <div class="stamp maybe">MAYBE ↑</div>
+            <div>
+              <div class="tag-row">
+                <span class="tag">${escapeHtml(card.category)}</span>
+                ${card.safe !== false ? '<span class="tag safe">Workweek-Safe</span>' : ''}
+              </div>
+              <h2 class="card-title">${escapeHtml(card.title)}</h2>
+              <p class="card-copy">${escapeHtml(card.summary || "")}</p>
+            </div>
+            <div class="flip-hint">Tap for examples →</div>
+          </div>
+          <div class="face back">
+            <div>
+              <div class="tag-row"><span class="tag">Examples · ${escapeHtml(card.category)}</span></div>
+              <h3 style="margin:10px 0 4px;font-size:1.15rem;">${escapeHtml(card.title)}</h3>
+              <ul class="examples-list">
+                ${(card.examples || ["Customize this with your partner."]).map(ex => `<li>${escapeHtml(ex)}</li>`).join("")}
+              </ul>
+            </div>
+            <div class="flip-hint">Tap to flip back</div>
+          </div>`;
+
+        if (depth === 0) attachCardGestures(slot, el, card.id);
+        slot.appendChild(el);
+        stage.appendChild(slot);
+      });
+    }
+
+    function attachCardGestures(slot, cardEl, cardId) {
+      let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false, moved = false;
+      const stampYes = cardEl.querySelector(".stamp.yes");
+      const stampNo = cardEl.querySelector(".stamp.no");
+      const stampMaybe = cardEl.querySelector(".stamp.maybe");
+
+      const onDown = (e) => {
+        dragging = true;
+        moved = false;
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        slot.style.transition = "none";
+      };
+
+      const onMove = (e) => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        dx = pt.clientX - startX;
+        dy = pt.clientY - startY;
+        if (Math.hypot(dx, dy) > 8) moved = true;
+        const rot = dx * 0.06;
+        slot.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
+
+        stampYes.style.opacity = dx > 40 ? Math.min(1, (dx - 40) / 80) : 0;
+        stampNo.style.opacity = dx < -40 ? Math.min(1, (-dx - 40) / 80) : 0;
+        stampMaybe.style.opacity = dy < -55 && Math.abs(dx) < 70 ? Math.min(1, (-dy - 55) / 80) : 0;
+      };
+
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        slot.style.transition = "transform 0.25s ease, opacity 0.25s ease";
+
+        if (dx > 105) {
+          slot.style.transform = "translate(520px, 40px) rotate(22deg)";
+          slot.style.opacity = "0";
+          setTimeout(() => commitSwipe(cardId, "yes"), 180);
+        } else if (dx < -105) {
+          slot.style.transform = "translate(-520px, 40px) rotate(-22deg)";
+          slot.style.opacity = "0";
+          setTimeout(() => commitSwipe(cardId, "no"), 180);
+        } else if (dy < -110 && Math.abs(dx) < 85) {
+          slot.style.transform = "translate(0, -480px) scale(0.95)";
+          slot.style.opacity = "0";
+          setTimeout(() => commitSwipe(cardId, "maybe"), 180);
+        } else {
+          slot.style.transform = "";
+          stampYes.style.opacity = stampNo.style.opacity = stampMaybe.style.opacity = 0;
+          if (!moved) cardEl.classList.toggle("flipped");
+        }
+        dx = dy = 0;
+      };
+
+      slot.addEventListener("pointerdown", onDown);
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    }
+
+    function swipeTop(decision) {
+      const rem = getRemainingCards();
+      if (rem.length) commitSwipe(rem[0].id, decision);
+    }
+
+    document.getElementById("btnYes").onclick = () => swipeTop("yes");
+    document.getElementById("btnNo").onclick = () => swipeTop("no");
+    document.getElementById("btnMaybe").onclick = () => swipeTop("maybe");
+
+    window.addEventListener("keydown", (e) => {
+      if (!document.getElementById("panel-deck").classList.contains("active")) return;
+      if (e.key === "ArrowRight") swipeTop("yes");
+      if (e.key === "ArrowLeft") swipeTop("no");
+      if (e.key === "ArrowUp") swipeTop("maybe");
+    });
+
+    // Breakdown
+    function renderStats() {
+      const entries = Object.entries(state.swipes);
+      const yes = entries.filter(([, v]) => v === "yes").length;
+      const no = entries.filter(([, v]) => v === "no").length;
+      const maybe = entries.filter(([, v]) => v === "maybe").length;
+      const total = entries.length || 1;
+
+      document.getElementById("countYes").textContent = yes;
+      document.getElementById("countNo").textContent = no;
+      document.getElementById("countMaybe").textContent = maybe;
+
+      document.getElementById("barYes").style.width = `${(yes / total) * 100}%`;
+      document.getElementById("barMaybe").style.width = `${(maybe / total) * 100}%`;
+      document.getElementById("barNo").style.width = `${(no / total) * 100}%`;
+
+      const catWrap = document.getElementById("categoryBreakdown");
+      catWrap.innerHTML = "<h3 style='margin:8px 0 4px;font-size:0.95rem;'>By Category</h3>";
+      CATEGORIES.slice(1).forEach(cat => {
+        const cards = state.cards.filter(c => c.category === cat);
+        const y = cards.filter(c => state.swipes[c.id] === "yes").length;
+        const m = cards.filter(c => state.swipes[c.id] === "maybe").length;
+        const n = cards.filter(c => state.swipes[c.id] === "no").length;
+        catWrap.innerHTML += `<div class="cat-row"><strong>${escapeHtml(cat)}</strong><span>♥ ${y} · ↑ ${m} · ✕ ${n}</span></div>`;
+      });
+
+      const rev = document.getElementById("reviewList");
+      rev.innerHTML = "<h3 style='margin:14px 0 4px;font-size:0.95rem;'>Reviewed Cards</h3>";
+      entries.slice().reverse().forEach(([id, val]) => {
+        const card = state.cards.find(c => c.id === id);
+        if (!card) return;
+        rev.innerHTML += `<div class="review-item"><span><strong>${escapeHtml(card.title)}</strong> <small style="color:var(--muted)">(${escapeHtml(card.category)})</small></span><span class="badge ${val}">${val.toUpperCase()}</span></div>`;
+      });
+    }
+
+    document.getElementById("resetDeckBtn").onclick = () => {
+      state.swipes = {};
+      saveState();
+      renderDeck();
+      renderStats();
+    };
+    document.getElementById("clearSwipesBtn").onclick = () => {
+      state.swipes = {};
+      saveState();
+      renderDeck();
+      renderStats();
+    };
+
+    // Randomizer
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function spinRandom(init = false) {
+      const safe = document.getElementById("safeGuardrailToggle").checked;
+      const guardrails = safe
+        ? RANDOM_PARTS.guardrail
+        : [...RANDOM_PARTS.guardrail, "custom after-hours keyholder check"];
+
+      const prev = state.roll || {
+        tone: pick(RANDOM_PARTS.tone),
+        action: pick(RANDOM_PARTS.action),
+        timing: pick(RANDOM_PARTS.timing),
+        guardrail: pick(guardrails)
+      };
+
+      state.roll = {
+        tone: state.locks.tone || init ? prev.tone : pick(RANDOM_PARTS.tone),
+        action: state.locks.action || init ? prev.action : pick(RANDOM_PARTS.action),
+        timing: state.locks.timing || init ? prev.timing : pick(RANDOM_PARTS.timing),
+        guardrail: state.locks.guardrail || init ? prev.guardrail : pick(guardrails)
+      };
+      saveState();
+      renderRoll();
+    }
+
+    function renderRoll() {
+      if (!state.roll) return;
+      ["tone", "action", "timing", "guardrail"].forEach(k => {
+        document.getElementById("slot-" + k).textContent = state.roll[k];
+        const btn = document.querySelector(`[data-lock="${k}"]`);
+        btn.textContent = state.locks[k] ? "Locked" : "Unlock";
+        btn.classList.toggle("active", !!state.locks[k]);
+      });
+    }
+
+    document.querySelectorAll("[data-lock]").forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.lock;
+        state.locks[k] = !state.locks[k];
+        saveState();
+        renderRoll();
+      };
+    });
+
+    document.getElementById("spinBtn").onclick = () => spinRandom(false);
+    document.getElementById("saveRollBtn").onclick = () => {
+      if (!state.roll) return;
+      const r = state.roll;
+      const card = {
+        id: "custom_" + Date.now(),
+        category: "Rituals",
+        title: `${r.tone}: ${r.action}`,
+        summary: `Timing: ${r.timing}.`,
+        safe: document.getElementById("safeGuardrailToggle").checked,
+        examples: [`Guardrail: ${r.guardrail}`, "Added via Mix & Match Randomizer."]
+      };
+      state.cards.unshift(card);
+      saveState();
+      renderDeck();
+      alert("Saved to your Project Lock deck!");
+    };
+
+    // Add form
+    document.getElementById("addForm").onsubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById("customTitle").value.trim();
+      if (!title) return;
+      const category = document.getElementById("customCategory").value;
+      const summary = document.getElementById("customSummary").value.trim() || "Custom couple rule.";
+      const examples = document.getElementById("customExamples").value
+        .split("\n").map(s => s.trim()).filter(Boolean);
+
+      state.cards.unshift({
+        id: "custom_" + Date.now(),
+        category,
+        title,
+        summary,
+        safe: true,
+        examples: examples.length ? examples : ["Custom example added locally."]
+      });
+      saveState();
+      e.target.reset();
+      renderDeck();
+      alert("Card added!");
+    };
+
+    // Backup / Reset
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "project-lock-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.cards)) {
+            state = { ...state, ...parsed };
+            saveState();
+            renderChips();
+            renderDeck();
+            renderStats();
+            renderRoll();
+            alert("Backup imported.");
+          }
+        } catch (_) { alert("Invalid JSON file."); }
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById("factoryResetBtn").onclick = () => {
+      if (!confirm("Reset all custom cards and swipe history to defaults?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderChips();
+      renderDeck();
+      renderStats();
+      spinRandom(true);
+    };
+
+    document.getElementById("installHelpBtn").onclick = () => {
+      document.querySelector('[data-tab="add"]').click();
+      document.getElementById("installBox").scrollIntoView({ behavior: "smooth" });
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    renderChips();
+    renderDeck();
+    renderStats();
+    spinRandom(!state.roll);
+  </script>
+</body>
+</html>
