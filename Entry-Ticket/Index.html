@@ -1,10 +1,12 @@
 <!doctype html>
 <!--
-  TONIGHT’S ENTRY TICKET — VERSION 3.0
-  File name: entry-ticket-v3.0.html
+  TONIGHT’S ENTRY TICKET — VERSION 3.2
+  File name: entry-ticket-v3.2.html
   On every update, keep these three in sync: this header, VERSION in the script, and the file name.
 
   Changelog (newest first)
+  3.2  Card: the light pill now sits centered on the dotted tear line; tear line and footer moved back to their 3.0 positions
+  3.1  Card: optional unlabeled red/yellow/green light pill on the ticket stub; footer text moved down and perforation raised slightly
   3.0  Splash: removed the opening ticket parade; scan and punch start sooner so the “Entry Ticket” finish stays up longer
   2.9  3-second Kurzgesagt-style splash: tickets fly in, get scanned, punched and torn, ending on “Entry Ticket” (tap to skip)
   2.8  install fix: manifest scope/id/start_url use this file's own URL
@@ -101,6 +103,9 @@ nav button.on{color:var(--gold)}
 #md .row{margin-top:14px;width:100%;max-width:420px}
 #md .btn{flex:1;margin:0;padding:12px 6px;font-size:15px;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--gold);color:#0f2a20;padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+.tl{display:flex;gap:16px;align-items:center;width:max-content;margin:24px auto 0;padding:10px 18px;background:#0b1f17;border:1.5px solid var(--line);border-radius:999px}
+.tl button{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--c);opacity:.3;cursor:pointer}
+.tl button.on{opacity:1;box-shadow:0 0 0 3px #0b1f17,0 0 0 5px var(--c),0 0 16px var(--c)}
 #toast.on{opacity:1}
 #sp2{position:fixed;inset:0;z-index:20;overflow:hidden;background:#0f2a20;display:grid;place-items:center;animation:spOut .3s 2.7s both}
 #sp2 svg{width:min(100%,430px);height:100%;overflow:visible}
@@ -154,6 +159,7 @@ nav button.on{color:var(--gold)}
   <input type="text" id="wd" maxlength="40" placeholder="soft, hopeful, a little tired" aria-label="A few words">
   <label class="ck"><input type="checkbox" id="ci"> I want a check-in</label>
   <label class="ck"><input type="checkbox" id="sp"> I want to do something specific tonight</label>
+  <div class="tl" id="tl" role="group" aria-label="Traffic light"><button data-v="r" style="--c:#E8564F" aria-label="Red light"></button><button data-v="y" style="--c:#F7C948" aria-label="Yellow light"></button><button data-v="g" style="--c:#4CC38A" aria-label="Green light"></button></div>
   <button class="btn p" id="sv">Save &amp; share</button>
   <button class="btn" id="so">Just save to log</button>
   <p class="ver" id="ver"></p>
@@ -172,11 +178,11 @@ nav button.on{color:var(--gold)}
 <div id="es" class="hide"><div class="sheet"><div class="sh-h"><b>Pick an emoji</b><button id="esx">Close</button></div><div id="eg2"></div><input type="text" id="et" placeholder="or type one with your keyboard" aria-label="Type an emoji"></div></div>
 <div id="toast"></div>
 <script>
-const VERSION='3.0',$=s=>document.querySelector(s),SERIF='Georgia,"Times New Roman",serif',
+const VERSION='3.2',$=s=>document.querySelector(s),SERIF='Georgia,"Times New Roman",serif',
 EMO='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif',
 EM=['😊','🥰','😌','🤩','😎','🥳','🙃','🫠','😴','🥲','😔','😰','😤','😵‍💫','🤯','😭'],
 CO=[['#F5D76E','Joyful'],['#F2A1B3','Loved'],['#F4A56A','Energized'],['#A8D08D','Hopeful'],['#8FD1C4','Calm'],['#8CA6D1','Sad'],['#B9A4DC','Anxious'],['#E88B8B','Angry'],['#B8BCC4','Tired']],K='entryTickets';
-let log=[],cur={emoji:'😊',color:CO[0][0],words:'',ci:false,sp:false,pl:[]},openE=null,armed=0;
+let log=[],cur={emoji:'😊',color:CO[0][0],words:'',ci:false,sp:false,pl:[],tl:''},openE=null,armed=0;
 try{log=JSON.parse(localStorage.getItem(K)||'[]')}catch(_){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(log))}catch(_){toast('Could not save in this browser')}};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -215,6 +221,12 @@ function draw(c,e){
   x.textAlign='left';
   x.fillStyle=G;x.letterSpacing='5px';
   x.textAlign='center';x.font='22px '+SERIF;x.fillText('ADMIT ONE  ·  No. '+String(e.n||log.length+1).padStart(3,'0'),540,1791);
+  if(e.tl){const px=432,py=P-24;x.fillStyle='#0b1f17';x.strokeStyle=G;x.lineWidth=3;x.globalAlpha=1;x.beginPath();x.roundRect(px,py,216,48,24);x.fill();x.globalAlpha=.7;x.stroke();x.globalAlpha=1;
+    [['r','#E8564F'],['y','#F7C948'],['g','#4CC38A']].forEach(([k,c],i)=>{const cx=px+54+i*54,cy=py+24,on=e.tl===k;
+      if(on){x.fillStyle=c;x.globalAlpha=.28;x.beginPath();x.arc(cx,cy,23,0,7);x.fill()}
+      x.fillStyle=c;x.globalAlpha=on?1:.22;x.beginPath();x.arc(cx,cy,on?16:14,0,7);x.fill();
+      if(on){x.fillStyle='#fff';x.globalAlpha=.55;x.beginPath();x.arc(cx-5,cy-5,4.5,0,7);x.fill()}
+      x.globalAlpha=1})}
   
   x.textAlign='left';x.font='24px '+SERIF;x.letterSpacing='4px';
   const tw=x.measureText('I WANT A CHECK-IN').width,bx=540-(tw+66)/2,by=T+AH+52-23;
@@ -222,7 +234,7 @@ function draw(c,e){
   if(e.ci){x.fillStyle=G;x.fill();x.strokeStyle='#0f2a20';x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(bx+11,by+24);x.lineTo(bx+20,by+33);x.lineTo(bx+36,by+14);x.stroke();x.lineCap='butt'}
   x.fillStyle=G;x.fillText('I WANT A CHECK-IN',bx+66,by+24);x.letterSpacing='0px';
 }
-const pv=$('#pv'),oc=document.createElement('canvas'),nextN=()=>log.reduce((m,l)=>Math.max(m,l.n||0),0)+1,key=e=>[e.emoji,e.color,e.words.trim(),e.n,e.t,e.ci?1:0,e.sp?(e.pl||[]).map(p=>p.n+p.p).join(','):''].join('|'),jpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+const pv=$('#pv'),oc=document.createElement('canvas'),nextN=()=>log.reduce((m,l)=>Math.max(m,l.n||0),0)+1,key=e=>[e.emoji,e.color,e.words.trim(),e.n,e.t,e.ci?1:0,e.sp?(e.pl||[]).map(p=>p.n+p.p).join(','):'',e.tl||''].join('|'),jpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.85));
 oc.width=1080;oc.height=1920;let cache=null,wt,raf,dirty=false;
 function warm(){const k=key(cur);if(dirty)return;pv.toBlob(b=>{if(b&&k===key(cur))cache={k,b}},'image/jpeg',.85)}
 function paint(){cur.t=Date.now();cur.n=nextN();cache=null;dirty=true;clearTimeout(wt);wt=setTimeout(warm,250);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{draw(pv,cur);dirty=false})}
@@ -233,6 +245,8 @@ const cw=document.createElement('div'),cp=document.createElement('input');cw.cla
 $('#ce').onclick=()=>pickEmoji(g=>{cur.emoji=g;$('#ce').value=g;pick('.em',null);paint()});
 $('#wd').oninput=e=>{cur.words=e.target.value;paint();mark()};
 $('#ci').onchange=e=>{cur.ci=e.target.checked;paint()};
+document.querySelectorAll('#tl button').forEach(b=>b.onclick=()=>{cur.tl=cur.tl===b.dataset.v?'':b.dataset.v;tlSync();paint()});
+function tlSync(){document.querySelectorAll('#tl button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur.tl))}
 $('#ver').textContent='Version '+VERSION;
 (function(){const s=$('#sp2');if(!s)return;const end=()=>s.remove();s.onclick=end;setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?1200:3000)})();
 let view=1;const fit=()=>document.documentElement.style.setProperty('--nh',$('nav').offsetHeight+'px');fit();addEventListener('resize',fit);
@@ -267,7 +281,7 @@ async function share(e){let b=cache&&cache.k===key(e)?cache.b:!dirty&&key(e)===k
   const f=new File([b],'entry-ticket-'+String(e.n).padStart(3,'0')+'.jpg',{type:'image/jpeg'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err.name==='AbortError')return}
   show(e);toast('Press and hold the image to save it')}
-function reset(){cur.words='';cur.ci=false;cur.sp=false;cur.pl=[];$('#wd').value='';$('#ci').checked=false;$('#sp').checked=false;mark();bnSync();paint()}
+function reset(){cur.words='';cur.ci=false;cur.sp=false;cur.pl=[];cur.tl='';tlSync();$('#wd').value='';$('#ci').checked=false;$('#sp').checked=false;mark();bnSync();paint()}
 $('#sv').onclick=async()=>{const e=commit();if(e){toast('Saved to your log');await share(e);reset()}};
 $('#so').onclick=()=>{if(commit()){toast('Saved to your log');reset()}};
 function show(e){openE=e;armed=0;$('#mdl').textContent='Delete';draw(oc,e);$('#mi').src=oc.toDataURL('image/jpeg',.85);$('#md').classList.remove('hide')}
